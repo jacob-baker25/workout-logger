@@ -1,0 +1,17 @@
+# Python generated files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Local workout data
+workout_history.json
+
+# personal development files
+GOALS.md
+experiment.py

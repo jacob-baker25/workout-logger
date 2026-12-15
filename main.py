@@ -1,0 +1,82 @@
+from datetime import datetime
+import math
+
+def show_menu():
+    print("Main Menu\n")
+    print("1. Log a Workout\n")
+    print("2. View Workouts\n")
+    print("3. Exit\n")
+
+def get_valid_number(user_input, data_type, min_value):
+    while True:
+        try:
+            value = data_type(input(user_input))
+
+            if value < min_value or not math.isfinite(value):
+                raise ValueError
+            return value
+        except ValueError:
+            print("Invalid input.")
+
+def get_valid_string(user_input):
+    while True:
+        user_string = input(user_input).strip()
+
+        if user_string:
+            return user_string
+        print("Invalid input. Please enter a valid string.")
+
+        
+def log_workout(workout_history):
+    now = datetime.now().strftime("%Y-%m-%d @ %H:%M:%S")
+    print(f"\nWorkout: {now}")
+    workout_history.append({"date": now, "exercises": []})
+    cond = 'y'
+    while True:
+        if cond == 'y':
+            exercise = get_valid_string("Exercise: ")
+            sets = get_valid_number("Sets: ", int, 1)
+            reps = get_valid_number("Reps: ", float, 0.5)
+            weight = get_valid_number("Weight: ", float, 0)
+            workout_history[-1]["exercises"].append({"exercise": exercise, "sets": sets, "reps": reps, "weight": weight})
+        elif cond == 'n':
+            break
+        else:
+            print("Enter a valid character")
+        cond = input("Add an Exercise? (y/n): ").strip().lower()
+
+def view_workouts(workout_history):
+    if workout_history:
+        for workout in workout_history:
+            print(f"Workout on {workout["date"]}")
+            workout_total_volume = 0
+            for exercise in workout["exercises"]:
+                print(f"Exercise: {exercise["exercise"]}")
+                print(f"Sets: {exercise["sets"]}")
+                print(f"Reps: {exercise["reps"]}")
+                print(f"Weight: {exercise["weight"]}")
+                workout_total_volume += exercise["sets"] * exercise["reps"] * exercise["weight"]
+            print(f"\nTotal Training Volume: {workout_total_volume: .1f} lbs")
+            print("\n")
+    else:
+        print("No workouts logged yet.")
+
+
+workout_history = []
+
+while True:
+    show_menu()
+
+    choice = input("Select One: ").strip()
+    print("\n")
+
+    if choice == '1':
+        log_workout(workout_history)
+    elif choice == '2':
+        view_workouts(workout_history)
+    elif choice == '3':
+        break
+    else:
+        print("Please enter a valid option")
+    
+    print("\n")
