@@ -1,5 +1,9 @@
 from datetime import datetime
 import math
+import json
+import sys
+
+WORKOUT_FILE = "workouts.json"
 
 def show_menu():
     print("Main Menu\n")
@@ -61,22 +65,57 @@ def view_workouts(workout_history):
     else:
         print("No workouts logged yet.")
 
+def load_workouts():
+    try:
+        with open(WORKOUT_FILE, "r", encoding="utf-8") as file:
+            workout_history = json.load(file)
+    except FileNotFoundError:
+        workout_history = []
+    if not isinstance(workout_history, list):
+        raise ValueError("Saved workout history must be a list.")
 
-workout_history = []
+    return workout_history
 
-while True:
-    show_menu()
+def save_workouts(workout_history):
+    with open(WORKOUT_FILE, "w", encoding="utf-8") as file:
+        json.dump(workout_history, file, indent=4)
 
-    choice = input("Select One: ").strip()
-    print("\n")
+def main():
+    try: 
+        workout_history = load_workouts()
+    except json.JSONDecodeError:
+        print("Error: The saved data is malformed")
+        return 1
+    except ValueError as error:
+        print(f"Error: {error}")
+        return 1
+    except OSError as error:
+        print(f"Unable to load workout history: {error}")
+        return 1
 
-    if choice == '1':
-        log_workout(workout_history)
-    elif choice == '2':
-        view_workouts(workout_history)
-    elif choice == '3':
-        break
-    else:
-        print("Please enter a valid option")
-    
-    print("\n")
+
+    while True:
+        show_menu()
+
+        choice = input("Select One: ").strip()
+        print("\n")
+
+        if choice == '1':
+            log_workout(workout_history)
+            try:
+                save_workouts(workout_history)
+            except OSError as error:
+                print(f"Unable to save workout: {error}")
+                print("Your changes have not been saved to disk.")
+        elif choice == '2':
+            view_workouts(workout_history)
+        elif choice == '3':
+            break
+        else:
+            print("Please enter a valid option")
+        
+        print("\n")
+        return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
