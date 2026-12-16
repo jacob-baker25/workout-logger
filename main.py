@@ -1,5 +1,6 @@
 from datetime import datetime
 import math
+import json
 
 def show_menu():
     print("Main Menu\n")
@@ -61,17 +62,33 @@ def view_workouts(workout_history):
     else:
         print("No workouts logged yet.")
 
+def load_workouts():
+    try:
+        with open("workouts.json", "r", encoding="utf-8") as file:
+            workout_history = json.load(file)
+    except FileNotFoundError:
+        workout_history = []
+    except json.JSONDecodeError:
+        print("Error: The saved data is malformed")
+        raise
+    return workout_history
 
-workout_history = []
+def save_workouts(workout_history):
+    with open("workouts.json", "w", encoding="utf-8") as file:
+        json.dump(workout_history, file, indent=4)
+    return workout_history
+
 
 while True:
     show_menu()
+    workout_history = load_workouts()
 
     choice = input("Select One: ").strip()
     print("\n")
 
     if choice == '1':
         log_workout(workout_history)
+        save_workouts(workout_history)
     elif choice == '2':
         view_workouts(workout_history)
     elif choice == '3':

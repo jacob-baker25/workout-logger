@@ -10,7 +10,7 @@ venv/
 .env
 
 # Local workout data
-workout_history.json
+workouts.json
 
 # personal development files
 GOALS.md
