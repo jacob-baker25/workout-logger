@@ -1,6 +1,9 @@
 from datetime import datetime
 import math
 import json
+import sys
+
+WORKOUT_FILE = "workouts.json"
 
 def show_menu():
     print("Main Menu\n")
@@ -64,36 +67,55 @@ def view_workouts(workout_history):
 
 def load_workouts():
     try:
-        with open("workouts.json", "r", encoding="utf-8") as file:
+        with open(WORKOUT_FILE, "r", encoding="utf-8") as file:
             workout_history = json.load(file)
     except FileNotFoundError:
         workout_history = []
-    except json.JSONDecodeError:
-        print("Error: The saved data is malformed")
-        raise
+    if not isinstance(workout_history, list):
+        raise ValueError("Saved workout history must be a list.")
+
     return workout_history
 
 def save_workouts(workout_history):
-    with open("workouts.json", "w", encoding="utf-8") as file:
+    with open(WORKOUT_FILE, "w", encoding="utf-8") as file:
         json.dump(workout_history, file, indent=4)
-    return workout_history
+
+def main():
+    try: 
+        workout_history = load_workouts()
+    except json.JSONDecodeError:
+        print("Error: The saved data is malformed")
+        return 1
+    except ValueError as error:
+        print(f"Error: {error}")
+        return 1
+    except OSError as error:
+        print(f"Unable to load workout history: {error}")
+        return 1
 
 
-while True:
-    show_menu()
-    workout_history = load_workouts()
+    while True:
+        show_menu()
 
-    choice = input("Select One: ").strip()
-    print("\n")
+        choice = input("Select One: ").strip()
+        print("\n")
 
-    if choice == '1':
-        log_workout(workout_history)
-        save_workouts(workout_history)
-    elif choice == '2':
-        view_workouts(workout_history)
-    elif choice == '3':
-        break
-    else:
-        print("Please enter a valid option")
-    
-    print("\n")
+        if choice == '1':
+            log_workout(workout_history)
+            try:
+                save_workouts(workout_history)
+            except OSError as error:
+                print(f"Unable to save workout: {error}")
+                print("Your changes have not been saved to disk.")
+        elif choice == '2':
+            view_workouts(workout_history)
+        elif choice == '3':
+            break
+        else:
+            print("Please enter a valid option")
+        
+        print("\n")
+        return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
