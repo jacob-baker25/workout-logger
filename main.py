@@ -60,7 +60,7 @@ def view_workouts(workout_history):
                 print(f"Reps: {exercise["reps"]}")
                 print(f"Weight: {exercise["weight"]}")
                 workout_total_volume += exercise["sets"] * exercise["reps"] * exercise["weight"]
-            print(f"\nTotal Training Volume: {workout_total_volume: .1f} lbs")
+            print(f"\nTotal Training Volume:{workout_total_volume: .1f} lbs")
             print("\n")
     else:
         print("No workouts logged yet.")
