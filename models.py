@@ -29,11 +29,7 @@ class Workout:
         self.exercises.append(exercise)
 
     def calculate_volume(self):
-        total_volume = 0
-        for exercise in self.exercises:
-            exercise_volume = exercise.calculate_volume()
-            total_volume+=exercise_volume
-        return total_volume
+        return sum(exercise.calculate_volume() for exercise in self.exercises)
 
     def to_dict(self):
         return {
@@ -46,10 +42,10 @@ class Workout:
 
     @classmethod
     def from_dict(cls, data):
-        workout_history = cls(data["date"])
+        workout = cls(data["date"])
 
         for exercise_data in data["exercises"]:
             exercise = Exercise.from_dict(exercise_data)
-            workout_history.add_exercise(exercise)
+            workout.add_exercise(exercise)
 
-        return workout_history
+        return workout

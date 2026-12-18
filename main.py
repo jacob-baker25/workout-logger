@@ -51,7 +51,7 @@ def log_workout(workout_history):
             print("Enter a valid character")
         cond = input("Add an Exercise? (y/n): ").strip().lower()
 
-        workout_history.append(workout)
+    workout_history.append(workout)
 
 def view_workouts(workout_history):
     if workout_history:
@@ -83,12 +83,12 @@ def load_workouts():
     return workout_history
 
 def save_workouts(workout_history):
-    workout_history = [
-        Workout.to_dict(workout)
+    serialized_workouts = [
+        workout.to_dict()
         for workout in workout_history
     ]
     with open(WORKOUT_FILE, "w", encoding="utf-8") as file:
-        json.dump(workout_history, file, indent=4)
+        json.dump(serialized_workouts, file, indent=4)
 
 def main():
     try: 
@@ -125,7 +125,7 @@ def main():
             print("Please enter a valid option")
         
         print("\n")
-        return 0
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())
