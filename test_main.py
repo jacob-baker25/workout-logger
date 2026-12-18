@@ -2,6 +2,8 @@ import main as workout_app
 import json
 import pytest
 
+from models import Workout, Exercise
+
 # Test with:  python -m pytest -v
 
 # Test fixture declarations
@@ -118,34 +120,42 @@ def test_load_valid_history(sample_workouts, temporary_workouts_file):
 
     result = workout_app.load_workouts()
 
-    assert result == sample_workouts
+    assert all(isinstance(workout, Workout) for workout in result)
+    assert [workout.to_dict() for workout in result] == sample_workouts
 
 # testing save_workouts
 def test_save_workouts(added_workout, sample_workouts, temporary_workouts_file):
-    
-    with open(temporary_workouts_file, "w", encoding="utf-8") as file:
-        json.dump(sample_workouts, file)
 
     sample_workouts.append(added_workout)
 
-    workout_app.save_workouts(sample_workouts)
+    workout_object = [
+        Workout.from_dict(workout)
+        for workout in sample_workouts
+    ]
 
+    workout_app.save_workouts(workout_object)
+    
     with open(temporary_workouts_file, "r", encoding="utf-8") as file:
-        appended_workouts = json.load(file)
+        saved_workouts = json.load(file)
 
-    assert appended_workouts == sample_workouts
+    assert saved_workouts == sample_workouts
 
 # testing both save_workouts and load_workouts together
 def test_save_and_load(added_workout, sample_workouts, temporary_workouts_file):
 
-    with open(temporary_workouts_file, "w", encoding="utf-8") as file:
-        json.dump(sample_workouts, file)
-
     sample_workouts.append(added_workout)
 
-    workout_app.save_workouts(sample_workouts)
+    workout_object = [
+        Workout.from_dict(workout)
+        for workout in sample_workouts
+    ]
 
-    assert workout_app.load_workouts() == sample_workouts
+    workout_app.save_workouts(workout_object)
+
+    result = workout_app.load_workouts()
+
+    assert all(isinstance(workout, Workout) for workout in result)
+    assert [workout.to_dict() for workout in result] == sample_workouts
 
 # Testing load_workouts with malformed json, expected return is a json.JSONDecodeError
 def test_load_malformed_json(malformed_sample_workouts, temporary_workouts_file):
@@ -234,12 +244,23 @@ def test_string_with_whitespace(monkeypatch):
 
 # Test workout total volume calculation in view_workouts()
 def test_total_volume_calc(capsys, sample_workouts, fractional_sample_workouts):
-    workout_app.view_workouts(sample_workouts)
+
+    workout_objects = [
+        Workout.from_dict(workout)
+        for workout in sample_workouts
+    ]
+
+    workout_app.view_workouts(workout_objects)
     captured = capsys.readouterr()
 
     assert "Total Training Volume: 2700.0" in captured.out
-    
-    workout_app.view_workouts(fractional_sample_workouts)
+
+    fractional_workout_objects = [
+        Workout.from_dict(workout)
+        for workout in fractional_sample_workouts
+    ]
+
+    workout_app.view_workouts(fractional_workout_objects)
     captured = capsys.readouterr()
 
     assert "Total Training Volume: 2616.2" in captured.out
