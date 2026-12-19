@@ -1,4 +1,3 @@
-import  pytest
 from models import Exercise, Workout
 
 # Test that all four instance attributes are assigned correctly
@@ -49,7 +48,7 @@ def test_add_exercise():
     workout.add_exercise(exercise)
 
     assert isinstance(workout.exercises[-1], Exercise)
-    assert workout.exercises[-1] == exercise
+    assert workout.exercises == [exercise]
 
 # Test that calculate_volume correctly combines the volumes of multiple exercises
 def test_workout_volume():

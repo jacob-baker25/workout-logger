@@ -267,7 +267,7 @@ def test_total_volume_calc(capsys, sample_workouts, fractional_sample_workouts):
 
 # Regression test: testing log_workout on a full input stream
 def test_logging_multiple_exercises(monkeypatch):
-    responses = iter(["1", "Bench", "3", "8", "185", 
+    responses = iter(["Bench", "3", "8", "185", 
                       "y", "Squat", "3", "5", "225", 
                       "n"
                       ])
@@ -282,6 +282,8 @@ def test_logging_multiple_exercises(monkeypatch):
     assert len(workout_history) == 1
     assert isinstance(workout.exercises[0], Exercise)
     assert isinstance(workout.exercises[1], Exercise)
+    assert workout.exercises[0].name == "Bench"
+    assert workout.exercises[1].name == "Squat"
     assert len(workout.exercises) == 2
     assert workout.calculate_volume() == 7815
 
