@@ -264,3 +264,27 @@ def test_total_volume_calc(capsys, sample_workouts, fractional_sample_workouts):
     captured = capsys.readouterr()
 
     assert "Total Training Volume: 2616.2" in captured.out
+
+# Regression test: testing a full input stream
+def test_logging_multiple_exercises(monkeypatch, temporary_workouts_file):
+    responses = iter(["1", "Bench", "3", "8", "185", 
+                      "y", "Squat", "3", "5", "225", 
+                      "n"
+                      ])
+    monkeypatch.setattr("builtins.input", lambda prompt: (next(responses)))
+
+    workout_history = []
+    workout_app.log_workout(workout_history)
+
+    workout = workout_history[0]
+
+    assert isinstance(workout, Workout)
+    assert len(workout_history) == 1
+    assert isinstance(workout.exercises[0], Exercise)
+    assert isinstance(workout.exercises[1], Exercise)
+    assert len(workout.exercises) == 2
+    assert workout.calculate_volume() == 7815
+
+
+
+    
