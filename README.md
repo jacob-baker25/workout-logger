@@ -9,3 +9,8 @@ For right now, I am just building out a command line version to establish the ba
 Just run:
 
 `python main.py`
+
+## Install testing dependencies and run the test suite
+`python -m pip install -r requirements-dev.txt`
+
+`python -m pytest -v`

@@ -3,6 +3,8 @@ import math
 import json
 import sys
 
+from models import Exercise, Workout
+
 WORKOUT_FILE = "workouts.json"
 
 def show_menu():
@@ -34,7 +36,7 @@ def get_valid_string(user_input):
 def log_workout(workout_history):
     now = datetime.now().strftime("%Y-%m-%d @ %H:%M:%S")
     print(f"\nWorkout: {now}")
-    workout_history.append({"date": now, "exercises": []})
+    workout = Workout(now)
     cond = 'y'
     while True:
         if cond == 'y':
@@ -42,25 +44,25 @@ def log_workout(workout_history):
             sets = get_valid_number("Sets: ", int, 1)
             reps = get_valid_number("Reps: ", float, 0.5)
             weight = get_valid_number("Weight: ", float, 0)
-            workout_history[-1]["exercises"].append({"exercise": exercise, "sets": sets, "reps": reps, "weight": weight})
+            workout.add_exercise(Exercise(exercise, sets, reps, weight))
         elif cond == 'n':
             break
         else:
             print("Enter a valid character")
         cond = input("Add an Exercise? (y/n): ").strip().lower()
 
+    workout_history.append(workout)
+
 def view_workouts(workout_history):
     if workout_history:
         for workout in workout_history:
-            print(f"Workout on {workout["date"]}")
-            workout_total_volume = 0
-            for exercise in workout["exercises"]:
-                print(f"Exercise: {exercise["exercise"]}")
-                print(f"Sets: {exercise["sets"]}")
-                print(f"Reps: {exercise["reps"]}")
-                print(f"Weight: {exercise["weight"]}")
-                workout_total_volume += exercise["sets"] * exercise["reps"] * exercise["weight"]
-            print(f"\nTotal Training Volume:{workout_total_volume: .1f} lbs")
+            print(f"Workout on {workout.date}")
+            for exercise in workout.exercises:
+                print(f"Exercise: {exercise.name}")
+                print(f"Sets: {exercise.sets}")
+                print(f"Reps: {exercise.reps}")
+                print(f"Weight: {exercise.weight}")
+            print(f"\nTotal Training Volume:{workout.calculate_volume(): .1f} lbs")
             print("\n")
     else:
         print("No workouts logged yet.")
@@ -73,12 +75,20 @@ def load_workouts():
         workout_history = []
     if not isinstance(workout_history, list):
         raise ValueError("Saved workout history must be a list.")
+    workout_history = [
+                    Workout.from_dict(workout)
+                    for workout in workout_history
+                ]
 
     return workout_history
 
 def save_workouts(workout_history):
+    serialized_workouts = [
+        workout.to_dict()
+        for workout in workout_history
+    ]
     with open(WORKOUT_FILE, "w", encoding="utf-8") as file:
-        json.dump(workout_history, file, indent=4)
+        json.dump(serialized_workouts, file, indent=4)
 
 def main():
     try: 
@@ -115,7 +125,7 @@ def main():
             print("Please enter a valid option")
         
         print("\n")
-        return 0
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())
