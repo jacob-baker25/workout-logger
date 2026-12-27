@@ -11,6 +11,7 @@ venv/
 
 # Local workout data
 workouts.json
+workouts.db
 
 # personal development files
 GOALS.md
