@@ -37,3 +37,15 @@ def test_save_workout_with_two_exercises(tmp_path):
         (workout_id, "Squat", 3, 8.0, 135.0),
         (workout_id, "Row", 2, 10.0, 70.0),
     ]
+
+def test_load_workout(tmp_path):
+    db_path = tmp_path / "test_workouts.db"
+    initialize_database(db_path)
+    
+    workout = SimpleNamespace(
+        date="2026-12-27 @ 10:00:00",
+        exercises=[
+            SimpleNamespace(name="Squat", sets=3, reps=8.0, weight=135.0),
+            SimpleNamespace(name="Row", sets=2, reps=10.0, weight=70.0),
+        ],
+    )

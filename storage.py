@@ -1,4 +1,5 @@
 import sqlite3
+from main import Workout, Exercise
 
 # Create the database and its tables if they don't already exist
 def initialize_database(db_path):
@@ -45,7 +46,6 @@ def save_workout(workout, db_path):
                 (workout_id, exercise.name, exercise.sets, exercise.reps, exercise.weight)
             )
 
-
         connection.commit()
     except:
         connection.rollback()
@@ -56,4 +56,56 @@ def save_workout(workout, db_path):
 
 # Retrieve database records and reconstruct your Python objects
 def load_workouts(db_path):
-    ...
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT *
+        FROM workouts          
+        """)
+
+    rows = cursor.fetchall()
+
+    workouts = [dict(row) for row in rows]
+
+    #print(workouts[0])
+    
+    for workout in workouts:
+        cursor.execute("""
+            SELECT name, sets, reps, weight
+            FROM exercises
+            WHERE workout_id = ?
+            """, (workout["id"], ))
+        workout["exercises"] = [dict(row) for row in cursor.fetchall()]
+        
+    workout_history = [Workout.from_dict(workout)
+                       for workout in workouts]
+    return workout_history
+
+from types import SimpleNamespace
+
+
+workout = SimpleNamespace(
+        date="2026-12-27 @ 10:00:00",
+        exercises=[
+            SimpleNamespace(name="Squat", sets=3, reps=8.0, weight=135.0),
+            SimpleNamespace(name="Row", sets=2, reps=10.0, weight=70.0),
+        ],
+    )
+
+test_workout = Workout("2026-12-27 @ 10:00:00")
+exercise1 = Exercise(name="Squat", sets=3, reps=8.0, weight=135.0)
+exercise2 = Exercise(name="Row", sets=2, reps=10.0, weight=70.0)
+test_workout.add_exercise(exercise1)
+test_workout.add_exercise(exercise2)
+
+result = load_workouts("workouts.db")
+
+assert result[0].date == test_workout.date
+assert result[0].exercises[0].name == test_workout.exercises[0].name
+assert result[0].exercises[0].sets == test_workout.exercises[0].sets
+assert result[0].exercises[0].reps == test_workout.exercises[0].reps
+assert result[0].exercises[0].weight == test_workout.exercises[0].weight
+
+
