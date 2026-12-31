@@ -73,7 +73,7 @@ def load_workouts(db_path):
         
         for workout in workouts:
             cursor.execute("""
-                SELECT name, sets, reps, weight
+                SELECT name as exercise, sets, reps, weight
                 FROM exercises
                 WHERE workout_id = ?
                 ORDER BY id ASC;

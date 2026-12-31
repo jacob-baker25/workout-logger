@@ -231,7 +231,7 @@ def test_failed_exercise_insert(tmp_path):
 
     try:
         workout_count = connection.execute(
-            "SELECT COUNT(*) FROM exercises"
+            "SELECT COUNT(*) FROM workouts"
         ).fetchone()[0]
         exercise_count = connection.execute(
             "SELECT COUNT(*) FROM exercises"

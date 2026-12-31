@@ -18,7 +18,7 @@ class Exercise:
 
     @classmethod
     def from_dict(cls, data):
-        return cls(data["name"], data["sets"], data["reps"], data["weight"])
+        return cls(data["exercise"], data["sets"], data["reps"], data["weight"])
 
 class Workout:
     def __init__(self, date):
