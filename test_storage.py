@@ -44,8 +44,6 @@ def test_save_workout_with_two_exercises(tmp_path):
 def test_load_workout_empty_db(tmp_path):
     db_path = tmp_path / "test_workouts.db"
     initialize_database(db_path)
-    connection = sqlite3.connect(db_path)
-    connection.execute("PRAGMA foreign_keys = ON")
 
     result = load_workouts(db_path)
     assert result == []
@@ -86,7 +84,16 @@ def test_load_workout_with_two_exercises(tmp_path):
     assert result[0].exercises[0].reps == test_workout.exercises[0].reps
     assert result[0].exercises[0].weight == test_workout.exercises[0].weight
     assert len(result[0].exercises) == len(test_workout.exercises)
+
+    assert result[0].exercises[1].name == test_workout.exercises[1].name
+    assert result[0].exercises[1].sets == test_workout.exercises[1].sets
+    assert result[0].exercises[1].reps == test_workout.exercises[1].reps
+    assert result[0].exercises[1].weight == test_workout.exercises[1].weight
+    assert len(result[0].exercises) == len(test_workout.exercises)
+
     assert len(result) ==  1
+
+    connection.close()
 
 # Test load_workout with multiple workouts
 # Check that each exercise belongs to the correct workout, in the order inteded
@@ -142,13 +149,28 @@ def test_load_two_workouts(tmp_path):
     assert result[0].exercises[0].weight == test_workout1.exercises[0].weight
     assert len(result[0].exercises) == len(test_workout1.exercises)
 
+    assert result[0].exercises[1].name == test_workout1.exercises[1].name
+    assert result[0].exercises[1].sets == test_workout1.exercises[1].sets
+    assert result[0].exercises[1].reps == test_workout1.exercises[1].reps
+    assert result[0].exercises[1].weight == test_workout1.exercises[1].weight
+    assert len(result[0].exercises) == len(test_workout1.exercises)
+
     assert result[1].date == test_workout2.date
     assert result[1].exercises[0].name == test_workout2.exercises[0].name
     assert result[1].exercises[0].sets == test_workout2.exercises[0].sets
     assert result[1].exercises[0].reps == test_workout2.exercises[0].reps
     assert result[1].exercises[0].weight == test_workout2.exercises[0].weight
     assert len(result[1].exercises) == len(test_workout2.exercises)
+
+    assert result[1].exercises[1].name == test_workout2.exercises[1].name
+    assert result[1].exercises[1].sets == test_workout2.exercises[1].sets
+    assert result[1].exercises[1].reps == test_workout2.exercises[1].reps
+    assert result[1].exercises[1].weight == test_workout2.exercises[1].weight
+    assert len(result[0].exercises) == len(test_workout2.exercises)
+
     assert len(result) ==  2
+
+    connection.close()
 
 
 # Tests both save_workout and load_workouts together to see if a workout can be saved and loaded back correctly
@@ -207,7 +229,19 @@ def test_failed_exercise_insert(tmp_path):
 
     connection = sqlite3.connect(db_path)
 
-    assert connection.execute("SELECT COUNT(*) FROM workouts").fetchone()[0]== 0
+    try:
+        workout_count = connection.execute(
+            "SELECT COUNT(*) FROM exercises"
+        ).fetchone()[0]
+        exercise_count = connection.execute(
+            "SELECT COUNT(*) FROM exercises"
+        ).fetchone()[0]
+    finally:
+        connection.close()
+
+    assert workout_count == 0
+    assert exercise_count == 0
+
 
 # Test initialize twice - repeated setup succeeds and existing data remains
 def test_initialize_twice(tmp_path):

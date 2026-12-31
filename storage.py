@@ -82,6 +82,7 @@ def load_workouts(db_path):
             
         workout_history = [Workout.from_dict(workout)
                         for workout in workouts]
+        
+        return workout_history
     finally:
         connection.close()
-        return workout_history
